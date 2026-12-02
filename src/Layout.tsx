@@ -24,7 +24,12 @@ const Layout = () => (
         >
           Info
         </Link> 
-
+        <Link
+          to="/users"
+          className="text-base font-semibold tracking-wide text-gray-700 transition hover:text-indigo-600"
+        >
+          Users
+        </Link> 
       </div>
     </nav>
 

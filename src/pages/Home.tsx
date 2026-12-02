@@ -57,6 +57,7 @@ const Home = () => {
       }
 </select>
 
+      <input type="text" placeholder='search' />
       {
         data.map(el=>{
           return(
