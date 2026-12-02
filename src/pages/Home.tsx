@@ -1,119 +1,89 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { Formik, Form, Field } from 'formik'
+
 
 const Home = () => {
-  let api = 'https://to-dos-api.softclub.tj/api/to-dos'
+  let apiauth = 'https://test-swagger-2ph6.onrender.com/products'
+  let apiCatalog = 'https://test-swagger-2ph6.onrender.com/catalogs'
   const [data, setData] = useState([])
-
-  async function get() {
+  const [dataCatalog, setDataCatalog] = useState([])
+  const [dataPage, setDataPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(5)
+  const [limit, setLimit] = useState(5)
+  const [selectedCatalog, setSelectedCatalog] = useState('')
+  async function GET(){
     try {
-      let {data} = await axios.get(api)
+      const {data} = await axios.get(apiauth+`?page=${dataPage}&limit=${limit}&catalogId=${selectedCatalog}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      })
       setData(data.data)
+      setTotalPages(data.totalPages)
+      if(dataPage > data.totalPages){
+        setDataPage(1)
+      }
     } catch (error) {
-      console.error('problem with get', error);
+      console.error('get problem', error);
     }
   }
 
-  async function deleteUser(id) {
-    try {
-      await axios.delete(`${api}?id=${id}`)
-      get()
-    } catch (error) {
-      console.error('problem with delete', error);
-    }
+  async function GETCatalog() {
+  try {
+    const { data } = await axios.get(apiCatalog)
+    setDataCatalog(data)
+  } catch (error) {
+    console.error('get problem', error)
   }
+}
 
-  async function post(values) {
-    try {
-      let formData = new FormData()
+  useEffect(() => {
+    GET()
+  }, [dataPage, limit, selectedCatalog])
 
-      formData.append('Name', values.name)
-      formData.append('Description', values.description)
-
-      values.images.forEach((image) => {
-      formData.append('Images', image)
-    })
-
-
-      await axios.post(api, formData)
-      get()
-    } catch (error) {
-      console.error('problem with post', error);
-    }
-  }
-
-   useEffect(()=>{
-    get()
+  useEffect(() => {
+    GETCatalog()
   }, [])
-
   return (
     <div>
 
-    <Formik
-  initialValues={{
-    name: '',
-    description: '',
-    images: []
-  }}
-  onSubmit={(values) => {
-    post(values)
-  }}
->
-  {({ setFieldValue }) => (
-    <Form className="p-[30px] flex gap-[20px]">
+<select name="" id="" value={selectedCatalog} onChange={(e)=>setSelectedCatalog(e.target.value)}>
+      {
+        dataCatalog.map(el=>{
+          return (
+            <option value={el.id}>{el.name}</option>
+          )
+        })
+      }
+</select>
 
-      <Field name="name" className="border" />
+      <input type="text" placeholder='search' />
+      {
+        data.map(el=>{
+          return(
+            <div key={el.id} className='border p-3 rounded' >
+              <h1>{el.name}</h1>
+            </div>
+          )
+        })
+      }
 
-      <Field name="description" className="border" />
-
-      <input
-        type="file"
-        multiple
-        onChange={(e) => {
-          setFieldValue('images', Array.from(e.target.files))
-        }}
-      />
-
-      <button
-        type="submit"
-        className="border p-[2px] bg-[green] text-[white] w-[60px]"
-      >
-        Send
-      </button>
-
-    </Form>
-  )}
-</Formik>
-
-      <table className="border-collapse border border-black w-full">
-        <thead>
-          <tr>
-            <th className="border border-black p-2">Img</th>
-            <th className="border border-black p-2">Name</th>
-            <th className="border border-black p-2">Descritpion</th>
-            <th className="border border-black ">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            data.map(el=>{
-              return(
-        <tr>
-              <td className="border border-black p-2"></td>
-              <td className="border border-black p-2">{el.name}</td>
-              <td className="border border-black p-2">{el.description}</td>
-              <td className="border border-black p-2">
-          <button onClick={() => deleteUser(el.id)}>
-            Delete
+      <select name="" id="" onChange={(e)=>setLimit(e.target.value)}>
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      {
+        Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
+          <button
+            key={page}
+            onClick={() => setDataPage(page)}
+            className={`border p-2 rounded m-1 ${dataPage === page ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+          >
+            {page}
           </button>
-        </td>
-      </tr>
-              )  
-            })
-          }
-        </tbody>
-      </table>
+        ))
+      }
     </div>
   )
 }
