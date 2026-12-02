@@ -1,89 +1,64 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-
+  import { Button } from "../components/ui/button"
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "../components/ui/field"
+import { Input } from "../components/ui/input"
+import axios from "axios"
+import { useState } from "react"
 
 const Home = () => {
-  let apiauth = 'https://test-swagger-2ph6.onrender.com/products'
-  let apiCatalog = 'https://test-swagger-2ph6.onrender.com/catalogs'
-  const [data, setData] = useState([])
-  const [dataCatalog, setDataCatalog] = useState([])
-  const [dataPage, setDataPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(5)
-  const [limit, setLimit] = useState(5)
-  const [selectedCatalog, setSelectedCatalog] = useState('')
-  async function GET(){
+  const popAp = 'https://test-swagger-2ph6.onrender.com/auth/login'
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  async function auth() {
     try {
-      const {data} = await axios.get(apiauth+`?page=${dataPage}&limit=${limit}&catalogId=${selectedCatalog}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
+      const { data } = await axios.post(popAp, {
+        email,
+        password
       })
-      setData(data.data)
-      setTotalPages(data.totalPages)
-      if(dataPage > data.totalPages){
-        setDataPage(1)
-      }
+
+      localStorage.setItem('token', data.token)
+
     } catch (error) {
-      console.error('get problem', error);
+      console.error(error)
     }
   }
-
-  async function GETCatalog() {
-  try {
-    const { data } = await axios.get(apiCatalog)
-    setDataCatalog(data)
-  } catch (error) {
-    console.error('get problem', error)
-  }
-}
-
-  useEffect(() => {
-    GET()
-  }, [dataPage, limit, selectedCatalog])
-
-  useEffect(() => {
-    GETCatalog()
-  }, [])
   return (
-    <div>
-
-<select name="" id="" value={selectedCatalog} onChange={(e)=>setSelectedCatalog(e.target.value)}>
-      {
-        dataCatalog.map(el=>{
-          return (
-            <option value={el.id}>{el.name}</option>
-          )
-        })
-      }
-</select>
-
-      <input type="text" placeholder='search' />
-      {
-        data.map(el=>{
-          return(
-            <div key={el.id} className='border p-3 rounded' >
-              <h1>{el.name}</h1>
-            </div>
-          )
-        })
-      }
-
-      <select name="" id="" onChange={(e)=>setLimit(e.target.value)}>
-        <option value="5">5</option>
-        <option value="10">10</option>
-        <option value="20">20</option>
-      </select>
-      {
-        Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
-          <button
-            key={page}
-            onClick={() => setDataPage(page)}
-            className={`border p-2 rounded m-1 ${dataPage === page ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
-          >
-            {page}
-          </button>
-        ))
-      }
+    <div className="flex flex-col gap-3 w-72 m-auto mt-[100px]">
+    <FieldGroup>
+      <Field>
+        <FieldLabel htmlFor="fieldgroup-email">Email</FieldLabel>
+         <Input
+          id="fieldgroup-email"
+          type="email"
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-[200px]"
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="fieldgroup-password">Password</FieldLabel>
+        <Input id="fieldgroup-password" type="password" placeholder="Password"  className="w-[200px]" value={password} onChange={(e) => setPassword(e.target.value)}/>
+        <FieldDescription>
+          
+        </FieldDescription>
+      </Field>
+      <Field orientation="horizontal">
+        <Button type="reset" variant="outline">
+          Reset
+        </Button>
+        <Button type="submit" onClick={auth}>
+          Submit
+        </Button>
+      </Field>
+    </FieldGroup>
+      
     </div>
   )
 }

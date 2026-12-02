@@ -13,22 +13,16 @@ const Layout = () => (
         </Link>
 
         <Link
-          to="/home"
+          to="/users"
           className="text-base font-semibold tracking-wide text-gray-700 transition hover:text-indigo-600"
         >
-          Todo
+          Users
         </Link>
         <Link
           to="/info"
           className="text-base font-semibold tracking-wide text-gray-700 transition hover:text-indigo-600"
         >
-          Info
-        </Link> 
-        <Link
-          to="/users"
-          className="text-base font-semibold tracking-wide text-gray-700 transition hover:text-indigo-600"
-        >
-          Users
+          Products
         </Link> 
       </div>
     </nav>

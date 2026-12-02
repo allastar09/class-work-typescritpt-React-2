@@ -1,55 +1,165 @@
 
-import React, { useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table"
 
-const Info = React.memo(() => {
-  const popAp = 'https://test-swagger-2ph6.onrender.com/auth/login'
+const Home = () => {
+  let apiauth = 'https://test-swagger-2ph6.onrender.com/products'
+  let apiCatalog = 'https://test-swagger-2ph6.onrender.com/catalogs'
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [data, setData] = useState([])
+  const [dataCatalog, setDataCatalog] = useState([])
+  const [dataPage, setDataPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(5)
+  const [limit, setLimit] = useState(5)
+  const [selectedCatalog, setSelectedCatalog] = useState('')
 
-  async function auth() {
+  async function GET() {
     try {
-      const { data } = await axios.post(popAp, {
-        email,
-        password
-      })
+      const { data } = await axios.get(
+        apiauth + `?page=${dataPage}&limit=${limit}&catalogId=${selectedCatalog}`,
+        {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      )
 
-      localStorage.setItem('token', data.token)
+      setData(data.data)
+      setTotalPages(data.totalPages)
 
+      if (dataPage > data.totalPages) {
+        setDataPage(1)
+      }
     } catch (error) {
-      console.error(error)
+      console.error('get problem', error)
     }
   }
 
+  async function GETCatalog() {
+    try {
+      const { data } = await axios.get(apiCatalog)
+      setDataCatalog(data)
+    } catch (error) {
+      console.error('get problem', error)
+    }
+  }
+
+  useEffect(() => {
+    GET()
+  }, [dataPage, limit, selectedCatalog])
+
+  useEffect(() => {
+    GETCatalog()
+  }, [])
+
   return (
-    <div className="flex flex-col gap-3 w-72">
-      <h1 className="text-2xl font-bold">Authorization</h1>
+    <div>
 
-      <input
-        className="border p-2 rounded"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-
-      <input
-        className="border p-2 rounded"
-        placeholder="Password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <button
-        onClick={auth}
-        className="bg-blue-500 text-white p-2 rounded"
-        type='submit'
+      <select
+        name=""
+        id=""
+        value={selectedCatalog}
+        onChange={(e) => setSelectedCatalog(e.target.value)}
       >
-        Login
-      </button>
+        {
+          dataCatalog.map(el => {
+            return (
+              <option key={el.id} value={el.id}>
+                {el.name}
+              </option>
+            )
+          })
+        }
+      </select>
+
+      <input type="text" placeholder="search" />
+
+      <Table>
+        <TableCaption>A list of your recent products.</TableCaption>
+
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[100px]">Image</TableHead>
+            <TableHead className="w-[100px]">Name</TableHead>
+            <TableHead>Price</TableHead>
+            <TableHead>Currency</TableHead>
+            <TableHead className="text-right">Stock</TableHead>
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {
+            data.map((invoice) => (
+              <TableRow key={invoice.id}>
+                <TableCell className="font-medium">
+                  <img
+                    src={invoice.image}
+                    className="w-[100px]"
+                    alt=""
+                  />
+                </TableCell>
+
+                <TableCell className="font-medium">
+                  {invoice.name}
+                </TableCell>
+
+                <TableCell>{invoice.price}</TableCell>
+
+                <TableCell>{invoice.currency}</TableCell>
+
+                <TableCell className="text-right">
+                  {invoice.inStock}
+                </TableCell>
+              </TableRow>
+            ))
+          }
+        </TableBody>
+
+        <TableFooter>
+          <TableRow>
+          </TableRow>
+        </TableFooter>
+      </Table>
+
+      <select
+        name=""
+        id=""
+        value={limit}
+        onChange={(e) => setLimit(e.target.value)}
+      >
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+
+      {
+       Array(totalPages).fill().map((e,i)=>i+1).map((page)=>{
+        return<button
+            key={page}
+            onClick={() => setDataPage(page)}
+            className={`border p-2 rounded m-1 ${
+              dataPage === page
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-200'
+            }`}
+          >
+            {page}
+          </button>
+       })
+      }
+
     </div>
   )
-})
+}
 
-export default Info
+export default Home

@@ -1,4 +1,3 @@
-import React from 'react'
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import Layout from './Layout.tsx'
@@ -15,19 +14,15 @@ const App = () => {
       children: [
         {
           path: "/",
-          element: 'Home'
+          element: <Home />
         },
         {
-          path: "/home",
-          element: <Home />
+          path: "/users",
+          element: <Users />
         },
         {
           path: '/info',
           element: <Info />
-        },
-        {
-          path: '/users',
-          element: <Users />
         }
       ]
     }
