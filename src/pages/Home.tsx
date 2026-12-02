@@ -1,153 +1,88 @@
-
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter
-} from '../components/ui/dialog'
-import { useForm } from 'react-hook-form'
+
 
 const Home = () => {
+  let apiauth = 'https://test-swagger-2ph6.onrender.com/products'
+  let apiCatalog = 'https://test-swagger-2ph6.onrender.com/catalogs'
   const [data, setData] = useState([])
-  let api = 'https://to-dos-api.softclub.tj/api/to-dos'
-  let ap = 'https://to-dos-api.softclub.tj/'
-  const { register, handleSubmit, reset } = useForm()
-
-  async function get() {
+  const [dataCatalog, setDataCatalog] = useState([])
+  const [dataPage, setDataPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(5)
+  const [limit, setLimit] = useState(5)
+  const [selectedCatalog, setSelectedCatalog] = useState('')
+  async function GET(){
     try {
-      let { data } = await axios.get(api)
+      const {data} = await axios.get(apiauth+`?page=${dataPage}&limit=${limit}&catalogId=${selectedCatalog}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      })
       setData(data.data)
+      setTotalPages(data.totalPages)
+      if(dataPage > data.totalPages){
+        setDataPage(1)
+      }
     } catch (error) {
-      console.error(error)
+      console.error('get problem', error);
     }
   }
 
-  async function deleteUser(id) {
-    try {
-      await axios.delete(`${api}?id=${id}`)
-      get()
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  async function addUser(values) {
+  async function GETCatalog() {
   try {
-    
-    let formData = new FormData()
-
-    formData.append('Name', values.name)
-    formData.append('Description', values.description)
-    for (let img of values.images) {
-      formData.append('Images', img)
-    }
-
-    await axios.post(api, formData)
-
-    reset()
-    setOpen(false)
-    get()
+    const { data } = await axios.get(apiCatalog)
+    setDataCatalog(data)
   } catch (error) {
-    console.error(error)
+    console.error('get problem', error)
   }
 }
 
   useEffect(() => {
-    get()
-  }, [])
+    GET()
+  }, [dataPage, limit, selectedCatalog])
 
-  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    GETCatalog()
+  }, [])
   return (
     <div>
 
-    <Dialog open={open} onOpenChange={setOpen}>
-  <DialogTrigger>
-    <button className="bg-black text-white px-4 py-2 rounded">
-      Add
-    </button>
-  </DialogTrigger>
+<select name="" id="" value={selectedCatalog} onChange={(e)=>setSelectedCatalog(e.target.value)}>
+      {
+        dataCatalog.map(el=>{
+          return (
+            <option value={el.id}>{el.name}</option>
+          )
+        })
+      }
+</select>
 
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Add Todo</DialogTitle>
-    </DialogHeader>
+      {
+        data.map(el=>{
+          return(
+            <div key={el.id} className='border p-3 rounded' >
+              <h1>{el.name}</h1>
+            </div>
+          )
+        })
+      }
 
-    <form onSubmit={handleSubmit(addUser)} className="flex flex-col gap-3">
-
-      <input
-        className="border p-2 rounded"
-        placeholder="Enter name"
-        {...register('name')}
-      />
-
-      <textarea
-        className="border p-2 rounded"
-        placeholder="Enter description"
-        {...register('description')}
-      />
-
-      <input
-        type="file"
-        multiple
-        {...register('images')}
-      />
-
-      <DialogFooter>
-        <button
-          type="submit"
-          className="bg-black text-white px-4 py-2 rounded"
-        >
-          Save
-        </button>
-      </DialogFooter>
-
-    </form>
-  </DialogContent>
-</Dialog>
-
-<table className="border-collapse border border-black w-full">
-  <thead>
-    <tr>
-      <th className="border border-black p-2">Img</th>
-      <th className="border border-black p-2">Name</th>
-      <th className="border border-black p-2">Status</th>
-      <th className="border border-black p-2">Actions</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    {data.map((el) => {
-      return (
-        <tr key={el.id}>
-          <td className="border border-black p-2">
-            {el.images?.map((im) => (
-              <img
-                key={im.imageName}
-                src={`${ap}${im.imageName}`}
-                alt=""
-                className="w-[100px]"
-              />
-            ))}
-          </td>
-          <td className="border border-black p-2">{el.name}</td>
-          <td className="border border-black p-2">
-            {el.status ? 'Active' : 'Inactive'}
-          </td>
-          <td className="border border-black p-2">
-              <button className="border border-red-500 px-3 py-1 rounded"
-              onClick={()=> deleteUser(el.id)}>
-                Delete
-              </button>
-          </td>
-        </tr>
-      )
-    })}
-  </tbody>
-</table>
+      <select name="" id="" onChange={(e)=>setLimit(e.target.value)}>
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      {
+        Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
+          <button
+            key={page}
+            onClick={() => setDataPage(page)}
+            className={`border p-2 rounded m-1 ${dataPage === page ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+          >
+            {page}
+          </button>
+        ))
+      }
     </div>
   )
 }
